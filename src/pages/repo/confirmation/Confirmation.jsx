@@ -3,7 +3,7 @@ import useAuth from "../../../hooks/useAuth";
 import confirmationService from "../../../services/confirmation.service";
 import "../../../styles/users.css";
 
-const imageBaseUrl = "http://localhost:5000/uploads";
+const imageBaseUrl = "http://65.0.94.183:5000/uploads";
 
 export default function Confirmation() {
   const { auth } = useAuth();
