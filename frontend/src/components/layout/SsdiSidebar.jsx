@@ -6,10 +6,13 @@ import {
   FiCreditCard,
   FiUserX,
   FiMessageCircle,
+  FiX,
 } from "react-icons/fi";
+import { useMobileNav } from "../../contexts/MobileNavContext";
 import "../../styles/sidebar.css";
 
 export default function SsdiSidebar() {
+  const { closeNav } = useMobileNav();
   const menu = [
     { to: "/ssdi/dashboard", label: "Dashboard", icon: <FiGrid /> },
     { to: "/ssdi/companies", label: "Companies", icon: <FiBriefcase /> },
@@ -22,7 +25,17 @@ export default function SsdiSidebar() {
 
   return (
     <aside className="sidebar">
-      <div className="sidebar-brand">SSDI Admin</div>
+      <div className="sidebar-head">
+        <div className="sidebar-brand">SSDI Admin</div>
+        <button
+          type="button"
+          className="sidebar-close"
+          onClick={closeNav}
+          aria-label="Close menu"
+        >
+          <FiX aria-hidden />
+        </button>
+      </div>
 
       <nav className="sidebar-nav">
         {menu.map((item) => (
@@ -30,6 +43,7 @@ export default function SsdiSidebar() {
             key={item.to}
             to={item.to}
             end={item.to === "/ssdi/companies"}
+            onClick={closeNav}
             className={({ isActive }) =>
               `sidebar-item ${isActive ? "active" : ""}`
             }

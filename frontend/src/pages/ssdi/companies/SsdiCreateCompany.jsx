@@ -1,9 +1,16 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import useAuth from "../../../hooks/useAuth";
 import companyService from "../../../services/company.service";
 import planService from "../../../services/plan.service";
+import {
+  buildPlansUrl,
+  matchPlanFromKey,
+  isValidPlanId,
+} from "../../../utils/planNavigation";
+import { SSDI_PLANS } from "../../../constants/ssdiPlans";
 import "../../../styles/users.css";
+import "../../../styles/plan-picker.css";
 
 const initialForm = {
   companyCode: "",
@@ -21,16 +28,22 @@ const initialForm = {
   adminPassword: "",
 };
 
+const CREATE_RETURN_PATH = "/ssdi/companies/create";
+
 export default function SsdiCreateCompany() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { auth } = useAuth();
 
   const [form, setForm] = useState(initialForm);
   const [plans, setPlans] = useState([]);
   const [plansLoading, setPlansLoading] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [codeLoading, setCodeLoading] = useState(false);
+  const [codeHint, setCodeHint] = useState("");
   const [error, setError] = useState("");
   const [createdCreds, setCreatedCreds] = useState(null);
+  const [selectedPlanKey, setSelectedPlanKey] = useState("");
 
   useEffect(() => {
     const loadPlans = async () => {
@@ -52,6 +65,75 @@ export default function SsdiCreateCompany() {
     }
   }, [auth?.token]);
 
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const key =
+      params.get("plan") ||
+      location.state?.selectedPlanId ||
+      "";
+
+    if (!key || !isValidPlanId(key.toLowerCase())) {
+      return;
+    }
+
+    const planKey = key.toLowerCase();
+    setSelectedPlanKey(planKey);
+
+    const matched = matchPlanFromKey(plans, planKey);
+    if (matched) {
+      setForm((prev) => ({ ...prev, planId: matched._id || matched.id }));
+    }
+  }, [location.search, location.state, plans]);
+
+  useEffect(() => {
+    const name = form.companyName.trim();
+
+    if (name.length < 2) {
+      setForm((prev) => ({ ...prev, companyCode: "" }));
+      setCodeHint("");
+      return undefined;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        setCodeLoading(true);
+        setCodeHint("");
+
+        const res = await companyService.getNextCompanyCode(name, auth.token);
+        const code =
+          res?.data?.companyCode ||
+          res?.data?.data?.companyCode ||
+          res?.companyCode ||
+          "";
+
+        if (cancelled) return;
+
+        setForm((prev) => ({ ...prev, companyCode: code }));
+        const prefix = res?.data?.prefix || res?.data?.data?.prefix;
+        setCodeHint(
+          prefix
+            ? `Auto-generated from name (${prefix} + serial from 1111)`
+            : "Auto-generated from company name"
+        );
+      } catch (err) {
+        if (!cancelled) {
+          setForm((prev) => ({ ...prev, companyCode: "" }));
+          setCodeHint(
+            err?.response?.data?.message || "Could not generate company code"
+          );
+        }
+      } finally {
+        if (!cancelled) setCodeLoading(false);
+      }
+    }, 400);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [form.companyName, auth?.token]);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -61,9 +143,27 @@ export default function SsdiCreateCompany() {
     }));
   };
 
+  const handlePlanDropdownChange = (e) => {
+    const planKey = e.target.value;
+    setSelectedPlanKey(planKey);
+
+    if (!planKey) {
+      setForm((prev) => ({ ...prev, planId: "" }));
+      return;
+    }
+
+    const matched = matchPlanFromKey(plans, planKey);
+    setForm((prev) => ({
+      ...prev,
+      planId: matched?._id || matched?.id || "",
+    }));
+  };
+
   const validateForm = () => {
-    if (!form.companyCode.trim()) return "Company code is required";
     if (!form.companyName.trim()) return "Company name is required";
+    if (!form.companyCode.trim()) {
+      return "Company code is being generated — enter company name (min 2 letters)";
+    }
     if (!form.email.trim()) return "Company email is required";
     if (!form.phone.trim()) return "Company phone is required";
     if (!form.adminName.trim()) return "Repo admin name is required";
@@ -77,6 +177,7 @@ export default function SsdiCreateCompany() {
 
   const resetForm = () => {
     setForm(initialForm);
+    setSelectedPlanKey("");
   };
 
   const handleSubmit = async (e) => {
@@ -154,23 +255,33 @@ export default function SsdiCreateCompany() {
 
           <div className="form-grid two-column">
             <div className="form-group">
-              <label>Company Code *</label>
-              <input
-                name="companyCode"
-                placeholder="Enter company code"
-                value={form.companyCode}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="form-group">
               <label>Company Name *</label>
               <input
                 name="companyName"
                 placeholder="Enter company name"
                 value={form.companyName}
                 onChange={handleChange}
+                required
               />
+            </div>
+
+            <div className="form-group">
+              <label>Company Code *</label>
+              <input
+                name="companyCode"
+                placeholder={
+                  codeLoading ? "Generating code..." : "Enter company name first"
+                }
+                value={form.companyCode}
+                readOnly
+                className="input-readonly"
+              />
+              {codeLoading && (
+                <p className="field-hint muted">Generating company code…</p>
+              )}
+              {!codeLoading && codeHint && (
+                <p className="field-hint muted">{codeHint}</p>
+              )}
             </div>
 
             <div className="form-group">
@@ -245,18 +356,38 @@ export default function SsdiCreateCompany() {
             </div>
 
             <div className="form-group full-width">
-              <label>Subscription Plan (optional)</label>
+              <label>Subscription Plan</label>
               {plansLoading ? (
                 <input value="Loading plans..." readOnly />
               ) : (
-                <select name="planId" value={form.planId} onChange={handleChange}>
-                  <option value="">No plan selected</option>
-                  {plans.map((plan) => (
-                    <option key={plan._id} value={plan._id}>
-                      {plan.name} - {plan.durationMonths} Month(s)
-                    </option>
-                  ))}
-                </select>
+                <div className="subscription-plan-field">
+                  <select
+                    id="subscriptionPlan"
+                    name="subscriptionPlan"
+                    value={selectedPlanKey}
+                    onChange={handlePlanDropdownChange}
+                  >
+                    <option value="">Select subscription plan</option>
+                    {SSDI_PLANS.map((plan) => (
+                      <option key={plan.id} value={plan.id}>
+                        {plan.name} — {plan.priceLabel} ({plan.userLimitLabel})
+                      </option>
+                    ))}
+                  </select>
+                  {selectedPlanKey && (
+                    <Link
+                      to={buildPlansUrl("/ssdi/plans", {
+                        planId: selectedPlanKey,
+                        returnTo: CREATE_RETURN_PATH,
+                      })}
+                      className="subscription-plan-view-link"
+                    >
+                      View{" "}
+                      {SSDI_PLANS.find((p) => p.id === selectedPlanKey)?.name}{" "}
+                      plan details →
+                    </Link>
+                  )}
+                </div>
               )}
             </div>
           </div>
@@ -312,7 +443,11 @@ export default function SsdiCreateCompany() {
             Reset
           </button>
 
-          <button type="submit" className="primary-page-btn" disabled={loading}>
+          <button
+            type="submit"
+            className="primary-page-btn"
+            disabled={loading || codeLoading || !form.companyCode.trim()}
+          >
             {loading ? "Creating..." : "Create Company"}
           </button>
         </div>

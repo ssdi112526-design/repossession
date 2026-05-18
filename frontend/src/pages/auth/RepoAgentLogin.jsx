@@ -35,10 +35,16 @@ export default function RepoAgentLogin() {
         throw new Error("Invalid login response");
       }
 
-      const allowedRoles = ["REPO_STAFF", "REPO_VIEWER"];
+      const allowedRoles = [
+        "TEAM_LEADER",
+        "HEAD_OFFICE_STAFF",
+        "OFFICE_STAFF",
+        "REPO_STAFF",
+        "REPO_VIEWER",
+      ];
 
       if (!allowedRoles.includes(data.user.role)) {
-        throw new Error("Only repo agents can login here.");
+        throw new Error("Only repo staff can login here.");
       }
 
       login({
@@ -61,9 +67,9 @@ export default function RepoAgentLogin() {
   return (
     <div className="auth-container">
       <form className="auth-box" onSubmit={handleSubmit}>
-        <h2>Repo Agent Login</h2>
+        <h2>Repo Staff Login</h2>
         <p className="auth-info">
-          Login for repo staff and viewer accounts.
+          Login for team leader, office staff, and field accounts.
         </p>
 
         <input

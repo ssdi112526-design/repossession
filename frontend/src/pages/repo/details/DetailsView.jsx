@@ -199,6 +199,15 @@ export default function DetailsView() {
           </div>
 
           <div className="details-item">
+            <span className="details-label">Pending Confirmation</span>
+            <div className="details-value">
+              {caseData.repoStatus === "PENDING_CONFIRMATION" || caseData.confirmationStatus === "PENDING"
+                ? "Yes"
+                : "No"}
+            </div>
+          </div>
+
+          <div className="details-item">
             <span className="details-label">OTP Status</span>
             <div className="details-value">{caseData.otpStatus || "-"}</div>
           </div>
@@ -254,13 +263,19 @@ export default function DetailsView() {
             />
           </div>
 
-          <div style={{ marginTop: "12px" }}>
+          <div className="details-file-upload">
             <input
               type="file"
               multiple
               accept="image/*"
+              className="details-file-input"
               onChange={(e) => setConfirmationFiles(Array.from(e.target.files || []))}
             />
+            {confirmationFiles.length > 0 && (
+              <p className="details-file-count">
+                {confirmationFiles.length} photo(s) selected
+              </p>
+            )}
           </div>
 
           <button

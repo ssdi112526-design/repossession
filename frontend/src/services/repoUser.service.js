@@ -20,6 +20,32 @@ export const repoUserService = {
     return res.data;
   },
 
+  sendPhoneOtp: async (phone, token) => {
+    const res = await api.post(
+      "/repo-users/phone/send-otp",
+      { phone },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+    return res.data;
+  },
+
+  verifyPhoneOtp: async (phone, otp, token) => {
+    const res = await api.post(
+      "/repo-users/phone/verify-otp",
+      { phone, otp },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+    return res.data;
+  },
+
   createUser: async (payload, token) => {
     const res = await api.post("/repo-users", payload, {
       headers: {

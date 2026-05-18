@@ -1,8 +1,10 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaWhatsapp, FaEnvelope, FaSms, FaEye } from "react-icons/fa";
+import { FiSearch, FiX, FiCopy, FiCheck } from "react-icons/fi";
 import useAuth from "../../../hooks/useAuth";
 import { repoCaseService } from "../../../services/repoCase.service";
+import repoAdminService from "../../../services/repoAdmin.service";
 import "../../../styles/vehicles.css";
 
 const getItems = (response) => {
@@ -61,6 +63,44 @@ export default function FindVehicles() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
+  const [company, setCompany] = useState(auth?.user?.company || null);
+  const [copied, setCopied] = useState(false);
+
+  const loadCompany = useCallback(async () => {
+    if (!auth?.token || !auth?.user?.companyId) return;
+    try {
+      const res = await repoAdminService.getMyCompany(auth.token);
+      const data = res?.data || res;
+      if (data?.companyName) {
+        setCompany({
+          companyName: data.companyName,
+          companyCode: data.companyCode,
+        });
+      }
+    } catch {
+      setCompany(auth?.user?.company || null);
+    }
+  }, [auth?.token, auth?.user?.companyId, auth?.user?.company]);
+
+  useEffect(() => {
+    if (auth?.user?.company?.companyName) {
+      setCompany(auth.user.company);
+      return;
+    }
+    loadCompany();
+  }, [auth?.user?.company, loadCompany]);
+
+  const handleCopyCode = async () => {
+    const code = company?.companyCode;
+    if (!code) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      alert(`Company code: ${code}`);
+    }
+  };
 
   const placeholder = useMemo(() => {
     if (searchType === "vehicleNumber") return "Enter vehicle number";
@@ -68,11 +108,20 @@ export default function FindVehicles() {
     return "Enter customer / mobile / loan / vehicle";
   }, [searchType]);
 
-  const handleSearch = async () => {
-    const trimmedQuery = query.trim();
+  const handleSearch = async (typeOverride) => {
+    const activeType = typeOverride || searchType;
+    let trimmedQuery = query.trim();
+
+    if (activeType === "vehicleNumber") {
+      trimmedQuery = trimmedQuery.toUpperCase();
+    }
 
     if (!trimmedQuery) {
-      setError("Please enter a value");
+      setError(
+        activeType === "vehicleNumber"
+          ? "Please enter transport / vehicle number"
+          : "Please enter a value"
+      );
       setResults([]);
       setHasSearched(false);
       return;
@@ -92,7 +141,7 @@ export default function FindVehicles() {
 
       const res = await repoCaseService.getCases(auth.token, {
         search: trimmedQuery,
-        type: searchType,
+        type: activeType,
         page: 1,
         limit: 100,
       });
@@ -104,6 +153,13 @@ export default function FindVehicles() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleClear = () => {
+    setQuery("");
+    setError("");
+    setResults([]);
+    setHasSearched(false);
   };
 
   const handleShare = (type, item) => {
@@ -130,62 +186,157 @@ export default function FindVehicles() {
     navigate(`/details-view?id=${id}`);
   };
 
+  const handleQueryChange = (value, forceVehicle = false) => {
+    const type = forceVehicle ? "vehicleNumber" : searchType;
+    setQuery(type === "vehicleNumber" ? value.toUpperCase() : value);
+  };
+
   return (
     <div className="find-vehicles-page">
-      <div className="fv-header">
-        <h1>Find Vehicles</h1>
-        <p>Search and share vehicle records for confirmation.</p>
-      </div>
-
-      <div className="fv-search-card">
-        <div className="fv-search-options">
-          <label>
-            <input
-              type="radio"
-              checked={searchType === "vehicleNumber"}
-              onChange={() => setSearchType("vehicleNumber")}
-            />
-            Vehicle Number
-          </label>
-
-          <label>
-            <input
-              type="radio"
-              checked={searchType === "loanAccountNumber"}
-              onChange={() => setSearchType("loanAccountNumber")}
-            />
-            Loan Account
-          </label>
-
-          <label>
-            <input
-              type="radio"
-              checked={searchType === "general"}
-              onChange={() => setSearchType("general")}
-            />
-            General Search
-          </label>
+      <div className="fv-mobile-top fv-mobile-only">
+        <div className="fv-mobile-company">
+          <div className="fv-mobile-company-row">
+            <span className="fv-mobile-field-label">Company Code</span>
+            <button
+              type="button"
+              className="fv-mobile-code-value"
+              onClick={handleCopyCode}
+              title="Tap to copy company code"
+            >
+              <span>{company?.companyCode || "—"}</span>
+              <span className="fv-mobile-copy-hint">
+                {copied ? (
+                  <>
+                    <FiCheck aria-hidden /> Copied
+                  </>
+                ) : (
+                  <>
+                    <FiCopy aria-hidden /> Copy
+                  </>
+                )}
+              </span>
+            </button>
+          </div>
+          <div className="fv-mobile-company-row">
+            <span className="fv-mobile-field-label">Company Name</span>
+            <strong className="fv-mobile-name-value">
+              {company?.companyName || "—"}
+            </strong>
+          </div>
         </div>
 
-        <div className="fv-search-box">
+        <div className="fv-mobile-search">
+          <label className="fv-mobile-field-label" htmlFor="fv-vehicle-search">
+            Vehicle number
+          </label>
+          <div className={`fv-search-field${loading ? " is-loading" : ""}`}>
+          <FiSearch className="fv-search-icon" aria-hidden />
           <input
+            id="fv-vehicle-search"
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={placeholder}
+            onChange={(e) => handleQueryChange(e.target.value, true)}
+            placeholder="Enter transport number"
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
-                handleSearch();
+                handleSearch("vehicleNumber");
               }
             }}
           />
-          <button type="button" onClick={handleSearch} disabled={loading}>
-            {loading ? "Searching..." : "Search"}
+          {query.length > 0 && (
+            <button
+              type="button"
+              className="fv-search-clear"
+              onClick={handleClear}
+              aria-label="Clear search"
+              disabled={loading}
+            >
+              <FiX aria-hidden />
+            </button>
+          )}
+          <button
+            type="button"
+            className="fv-search-submit"
+            onClick={() => handleSearch("vehicleNumber")}
+            disabled={loading}
+            aria-label="Search vehicle"
+          >
+            {loading ? (
+              <span className="fv-search-spinner" aria-hidden />
+            ) : (
+              <FiSearch aria-hidden />
+            )}
+            <span className="fv-search-submit-text">
+              {loading ? "..." : "Search"}
+            </span>
           </button>
+          </div>
+          <p className="fv-mobile-transport-hint">Transport</p>
+          {error && <p className="fv-error fv-error--mobile">{error}</p>}
+        </div>
+      </div>
+
+      {/* Desktop: original search card with options */}
+      <div className="fv-desktop-only">
+        <div className="fv-header">
+          <h1>Find Vehicles</h1>
+          <p>Search and share vehicle records for confirmation.</p>
         </div>
 
-        {error && <p className="fv-error">{error}</p>}
+        <div className="fv-search-card">
+          <div className="fv-search-options">
+            <label>
+              <input
+                type="radio"
+                checked={searchType === "vehicleNumber"}
+                onChange={() => setSearchType("vehicleNumber")}
+              />
+              Vehicle Number
+            </label>
+
+            <label>
+              <input
+                type="radio"
+                checked={searchType === "loanAccountNumber"}
+                onChange={() => setSearchType("loanAccountNumber")}
+              />
+              Loan Account
+            </label>
+
+            <label>
+              <input
+                type="radio"
+                checked={searchType === "general"}
+                onChange={() => setSearchType("general")}
+              />
+              General Search
+            </label>
+          </div>
+
+          <div className="fv-search-box">
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => handleQueryChange(e.target.value)}
+              placeholder={placeholder}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleSearch();
+                }
+              }}
+            />
+            <button type="button" onClick={() => handleSearch()} disabled={loading}>
+              {loading ? "Searching..." : "Search"}
+            </button>
+          </div>
+
+          {error && <p className="fv-error">{error}</p>}
+        </div>
       </div>
 
       <div className="fv-results-section">
@@ -197,9 +348,16 @@ export default function FindVehicles() {
         </div>
 
         {!hasSearched ? (
-          <div className="fv-empty-box">Search a vehicle to view results.</div>
+          <>
+            <div className="fv-empty-box fv-empty-mobile">
+              Enter a transport number above to find vehicle records.
+            </div>
+            <div className="fv-empty-box fv-empty-desktop">
+              Search a vehicle to view results.
+            </div>
+          </>
         ) : loading ? (
-          <div className="fv-empty-box">Loading results...</div>
+          <div className="fv-empty-box">Searching...</div>
         ) : results.length === 0 ? (
           <div className="fv-empty-box">No vehicles found.</div>
         ) : (
@@ -245,7 +403,9 @@ export default function FindVehicles() {
                   <div className="fv-mini-grid">
                     <div className="fv-mini-box">
                       <div className="fv-mini-label">Alt Mobile</div>
-                      <div className="fv-mini-value">{safeValue(item.alternateMobileNumber)}</div>
+                      <div className="fv-mini-value">
+                        {safeValue(item.alternateMobileNumber)}
+                      </div>
                     </div>
 
                     <div className="fv-mini-box">
@@ -256,6 +416,16 @@ export default function FindVehicles() {
                     <div className="fv-mini-box">
                       <div className="fv-mini-label">Case Code</div>
                       <div className="fv-mini-value">{safeValue(item.caseCode)}</div>
+                    </div>
+
+                    <div className="fv-mini-box">
+                      <div className="fv-mini-label">Pending Confirmation</div>
+                      <div className="fv-mini-value">
+                        {item.repoStatus === "PENDING_CONFIRMATION" ||
+                        item.confirmationStatus === "PENDING"
+                          ? "Yes"
+                          : "No"}
+                      </div>
                     </div>
 
                     <div className="fv-mini-box">

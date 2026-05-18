@@ -1,7 +1,29 @@
 .find-vehicles-page {
   padding: 14px;
+  box-sizing: border-box;
 }
 
+.fv-mobile-only {
+  display: block;
+}
+
+.fv-desktop-only {
+  display: none;
+}
+
+.fv-empty-mobile {
+  display: block;
+}
+
+.fv-empty-desktop {
+  display: none;
+}
+
+.fv-error--mobile {
+  display: block;
+}
+
+/* Desktop: original page header + search card */
 .fv-header h1 {
   margin: 0 0 6px;
   font-size: 28px;
@@ -38,6 +60,7 @@
   font-size: 13px;
   color: #1f2937;
   font-weight: 500;
+  cursor: pointer;
 }
 
 .fv-search-box {
@@ -54,12 +77,13 @@
   padding: 0 14px;
   font-size: 14px;
   background: #fff;
+  box-sizing: border-box;
 }
 
 .fv-search-box input:focus {
   outline: none;
-  border-color: #4f6df5;
-  box-shadow: 0 0 0 3px rgba(79, 109, 245, 0.1);
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
 .fv-search-box button {
@@ -67,16 +91,241 @@
   height: 44px;
   border: none;
   border-radius: 12px;
-  background: #4f6df5;
+  background: #2563eb;
   color: #fff;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
+  font-family: inherit;
 }
 
 .fv-search-box button:disabled {
   opacity: 0.7;
   cursor: not-allowed;
+}
+
+.fv-desktop-only .fv-error {
+  margin: 10px 0 0;
+}
+
+/* Mobile: company + vehicle search (below layout header) */
+.fv-mobile-top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #f5f7fb;
+  border-bottom: 1px solid #e5e7eb;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+.fv-mobile-company {
+  background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 55%, #3b82f6 100%);
+  color: #fff;
+  padding: 14px 16px;
+}
+
+.fv-mobile-company-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 0;
+}
+
+.fv-mobile-company-row + .fv-mobile-company-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  padding-top: 12px;
+}
+
+.fv-mobile-field-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.9;
+}
+
+.fv-mobile-code-value {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.fv-mobile-copy-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.9;
+  letter-spacing: normal;
+}
+
+.fv-mobile-name-value {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.fv-mobile-search {
+  padding: 14px 16px 16px;
+  background: #f5f7fb;
+}
+
+.fv-mobile-search .fv-mobile-field-label {
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.fv-mobile-transport-hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.fv-search-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 6px 6px 6px 12px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.fv-search-field:focus-within {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+}
+
+.fv-search-field.is-loading {
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+.fv-search-icon {
+  flex-shrink: 0;
+  font-size: 20px;
+  color: #94a3b8;
+}
+
+.fv-search-field input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: none;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 600;
+  color: #0f172a;
+  letter-spacing: 0.04em;
+  font-family: inherit;
+}
+
+.fv-search-field input::placeholder {
+  color: #94a3b8;
+  font-weight: 500;
+  letter-spacing: normal;
+}
+
+.fv-search-field input:focus {
+  outline: none;
+}
+
+.fv-search-clear {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 18px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.fv-search-clear:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.fv-search-clear:active {
+  transform: scale(0.95);
+}
+
+.fv-search-submit {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.15s ease;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+}
+
+.fv-search-submit:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.fv-search-submit:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.fv-search-submit:disabled {
+  opacity: 0.85;
+  cursor: wait;
+}
+
+.fv-search-submit-text {
+  display: none;
+}
+
+.fv-search-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: fv-spin 0.7s linear infinite;
+}
+
+@keyframes fv-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .fv-error {
@@ -88,6 +337,7 @@
 
 .fv-results-section {
   margin-top: 6px;
+  padding: 0;
 }
 
 .fv-results-head {
@@ -290,9 +540,41 @@
   background: #111827;
 }
 
+@media (min-width: 640px) {
+  .fv-search-submit-text {
+    display: inline;
+  }
+
+  .fv-search-field input {
+    font-size: 15px;
+  }
+}
+
 @media (min-width: 768px) {
   .find-vehicles-page {
     padding: 18px;
+    margin: 0;
+    width: 100%;
+  }
+
+  .fv-mobile-only {
+    display: none !important;
+  }
+
+  .fv-desktop-only {
+    display: block;
+  }
+
+  .fv-empty-mobile {
+    display: none !important;
+  }
+
+  .fv-empty-desktop {
+    display: block;
+  }
+
+  .fv-error--mobile {
+    display: none !important;
   }
 
   .fv-search-box {
@@ -305,6 +587,10 @@
     min-width: 120px;
   }
 
+  .fv-results-section {
+    padding: 0;
+  }
+
   .fv-mini-grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -312,6 +598,55 @@
   .fv-mobile-actions {
     grid-template-columns: repeat(4, max-content);
     justify-content: flex-start;
+  }
+}
+
+@media (max-width: 767px) {
+  .find-vehicles-page {
+    padding: 0;
+    margin: -14px -12px 0;
+    width: calc(100% + 24px);
+    max-width: none;
+  }
+
+  .fv-mobile-company {
+    padding: 12px 14px;
+  }
+
+  .fv-mobile-search {
+    padding: 12px 14px 14px;
+  }
+
+  .fv-mobile-code-value {
+    font-size: 20px;
+  }
+
+  .fv-results-section {
+    padding: 12px;
+  }
+
+  .fv-search-submit {
+    padding: 0 14px;
+  }
+
+  .fv-desktop-only .fv-error {
+    display: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .fv-search-label {
+    font-size: 11px;
+  }
+
+  .fv-search-field input {
+    font-size: 15px;
+    height: 42px;
+  }
+
+  .fv-search-submit {
+    height: 42px;
+    padding: 0 12px;
   }
 }
 

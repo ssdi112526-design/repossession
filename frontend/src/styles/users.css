@@ -166,6 +166,19 @@
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
+.form-group input.input-readonly {
+  background: #f3f4f6;
+  color: #111827;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: not-allowed;
+}
+
+.form-group input.input-readonly:focus {
+  border-color: #d1d5db;
+  box-shadow: none;
+}
+
 .full-width {
   grid-column: 1 / -1;
 }
@@ -221,7 +234,633 @@
   margin: 6px 0;
 }
 
+/* Companies list — search & filter */
+.company-search-panel {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.company-search-panel--simple {
+  padding: 16px 20px;
+}
+
+.company-search-panel--simple .company-search-bar {
+  margin-bottom: 0;
+}
+
+.company-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: #fff;
+  margin-bottom: 16px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.company-search-bar:focus-within {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.company-search-icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: #6b7280;
+}
+
+.company-search-bar input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 12px 0;
+  font-size: 14px;
+  color: #111827;
+  outline: none;
+}
+
+.company-search-bar input::placeholder {
+  color: #9ca3af;
+}
+
+.company-filter-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .company-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .company-filter-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .company-filter-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: end;
+  }
+}
+
+.company-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.company-filter-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.company-filter-field input,
+.company-filter-field select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #111827;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.company-filter-field input:focus,
+.company-filter-field select:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.company-filter-actions {
+  display: flex;
+  align-items: flex-end;
+}
+
+.company-clear-btn {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #111827;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.company-clear-btn:hover:not(:disabled) {
+  background: #f3f4f6;
+}
+
+.company-clear-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.company-results-count {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.company-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+  border: 2px solid #404040;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* Excel-style grid — dark borders */
+.company-table-wrap .excel-grid-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.company-table-wrap .excel-grid-table th,
+.company-table-wrap .excel-grid-table td {
+  border: 1px solid #595959;
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: middle;
+  line-height: 1.4;
+}
+
+.company-table-wrap .excel-grid-table thead th {
+  background: #e8e8e8;
+  color: #111;
+  font-weight: 700;
+  font-size: 13px;
+  border-color: #404040;
+  white-space: nowrap;
+}
+
+.company-table-wrap .excel-grid-table tbody td {
+  background: #fff;
+  color: #1a1a1a;
+}
+
+.company-table-wrap .excel-grid-table tbody tr:nth-child(even) td {
+  background: #f5f5f5;
+}
+
+.company-table-wrap .excel-grid-table tbody tr:hover td {
+  background: #e3f2fd;
+}
+
+.company-table-wrap .excel-grid-table tbody tr:last-child td {
+  border-bottom: 1px solid #595959;
+}
+
+.company-table-wrap .excel-grid-table .company-actions-td {
+  min-width: 380px;
+  background: #fafafa;
+  white-space: nowrap;
+}
+
+.company-status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.company-status--active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.company-status--inactive {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.company-actions-cell {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.company-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease,
+    box-shadow 0.15s ease;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.company-btn svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.company-btn--view {
+  background: #2563eb;
+  color: #fff;
+  border-color: #1d4ed8;
+}
+
+.company-btn--view:hover {
+  background: #1d4ed8;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+}
+
+.company-btn--block {
+  background: #fff7ed;
+  color: #c2410c;
+  border-color: #fdba74;
+}
+
+.company-btn--block:hover {
+  background: #ffedd5;
+  border-color: #f97316;
+}
+
+.company-btn--unblock {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #6ee7b7;
+}
+
+.company-btn--unblock:hover {
+  background: #d1fae5;
+  border-color: #10b981;
+}
+
+.company-btn--reset {
+  background: #f8fafc;
+  color: #334155;
+  border-color: #94a3b8;
+}
+
+.company-btn--reset:hover {
+  background: #f1f5f9;
+  border-color: #64748b;
+  box-shadow: 0 2px 6px rgba(51, 65, 85, 0.12);
+}
+
+.company-btn--delete {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fca5a5;
+}
+
+.company-btn--delete:hover {
+  background: #fee2e2;
+  border-color: #ef4444;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.2);
+}
+
+@media (max-width: 900px) {
+  .company-table-wrap .excel-grid-table .company-actions-td {
+    min-width: 340px;
+  }
+
+  .company-actions-cell {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .company-btn {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+}
+
+/* Create user — mobile OTP */
+.phone-otp-card {
+  border: 1px solid #dbeafe;
+  background: #f8fbff;
+}
+
+.phone-otp-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.phone-otp-card-head h3 {
+  margin: 0 0 4px;
+}
+
+.phone-otp-card-head .muted {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.phone-otp-card-head svg {
+  color: #2563eb;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.phone-otp-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.phone-otp-verify-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin-top: 8px;
+}
+
+.phone-otp-verify-row .form-group {
+  flex: 1;
+  min-width: 160px;
+  margin: 0;
+}
+
+.phone-otp-message {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: #374151;
+}
+
+.phone-otp-message.success {
+  color: #047857;
+  font-weight: 600;
+}
+
+.phone-otp-dev-hint {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #92400e;
+}
+
+.phone-otp-verified {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 10px;
+  color: #065f46;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.phone-otp-verified svg {
+  flex-shrink: 0;
+  color: #16a34a;
+}
+
+/* Blood group picker */
+.blood-group-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.blood-group-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.blood-group-chip {
+  padding: 12px 8px;
+  border: 2px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  color: #374151;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.1s;
+}
+
+.blood-group-chip:hover {
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+
+.blood-group-chip.selected {
+  border-color: #dc2626;
+  background: #fef2f2;
+  color: #b91c1c;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+.blood-group-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #fef2f2;
+  border: 2px solid #fecaca;
+  color: #b91c1c;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.blood-group-badge.empty {
+  background: #f3f4f6;
+  border-color: #e5e7eb;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.field-hint {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* State combobox */
+.state-combobox {
+  position: relative;
+}
+
+.state-combobox-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.state-combobox-icon {
+  position: absolute;
+  left: 12px;
+  color: #6b7280;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.state-combobox input {
+  width: 100%;
+  padding: 12px 40px 12px 38px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  font-size: 14px;
+  background: #fff;
+}
+
+.state-combobox.open input {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.state-combobox-toggle {
+  position: absolute;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #6b7280;
+  cursor: pointer;
+}
+
+.state-combobox-toggle:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.state-combobox.open .state-combobox-toggle svg {
+  transform: rotate(180deg);
+}
+
+.state-combobox-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 220px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+}
+
+.state-combobox-list li button {
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  font-size: 14px;
+  color: #111827;
+  cursor: pointer;
+}
+
+.state-combobox-list li button:hover,
+.state-combobox-list li button.selected {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.state-combobox-empty {
+  padding: 12px;
+  font-size: 14px;
+  color: #6b7280;
+  text-align: center;
+}
+
+/* Pincode lookup */
+.pincode-lookup-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.pincode-lookup-hint--loading {
+  color: #2563eb;
+}
+
+.pincode-lookup-hint--success {
+  color: #059669;
+}
+
+.pincode-lookup-hint--error {
+  color: #d97706;
+}
+
+.pincode-spin {
+  animation: pincode-spin 0.8s linear infinite;
+}
+
+@keyframes pincode-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @media (max-width: 768px) {
+  .blood-group-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .phone-otp-verify-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .phone-otp-verify-row .company-btn {
+    width: 100%;
+  }
+
   .create-company-header {
     flex-direction: column;
     align-items: stretch;
@@ -233,5 +872,14 @@
 
   .create-company-actions {
     flex-direction: column;
+  }
+
+  .users-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .company-search-panel {
+    padding: 16px;
   }
 }

@@ -20,6 +20,16 @@ const companyService = {
     return res.data;
   },
 
+  getNextCompanyCode: async (companyName, token) => {
+    const res = await api.get("/companies/next-code", {
+      params: { companyName },
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    return res.data;
+  },
+
   createCompany: async (payload, token) => {
     const res = await api.post("/companies", payload, {
       headers: {

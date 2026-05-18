@@ -17,6 +17,13 @@ export const dashboardService = {
     return response.data;
   },
 
+  getConfirmationsCount: async (token) => {
+    const response = await axios.get(`${API_BASE_URL}/confirmations/stats/count`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return response.data;
+  },
+
   getTotalCases: async (token) => {
     const response = await axios.get(`${API_BASE_URL}/repo-cases`, {
       headers: { Authorization: `Bearer ${token}` },

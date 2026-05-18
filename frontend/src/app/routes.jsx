@@ -3,6 +3,7 @@ import ProtectedRoute from "../components/auth/ProtectedRoute";
 
 import Layout from "../components/layout/Layout";
 import SsdiLayout from "../components/layout/SsdiLayout";
+import PublicPageShell from "../components/layout/PublicPageShell";
 
 import Login from "../pages/auth/Login";
 import SsdiLogin from "../pages/auth/SsdiLogin";
@@ -24,6 +25,7 @@ import Confirmation from "../pages/repo/confirmation/Confirmation";
 import Feedback from "../pages/repo/feedback/Feedback";
 import Finances from "../pages/repo/finances/Finances";
 import CleanFile from "../pages/repo/cleanFile/CleanFile";
+import RepoPlans from "../pages/repo/plans/RepoPlans";
 
 import SsdiDashboard from "../pages/ssdi/dashboard/SsdiDashboard";
 import SsdiCompanies from "../pages/ssdi/companies/SsdiCompanies";
@@ -36,23 +38,32 @@ import SsdiBlacklist from "../pages/ssdi/blacklist/SsdiBlacklist";
 import SsdiConfirmations from "../pages/ssdi/confirmations/SsdiConfirmations";
 import SsdiFeedbacks from "../pages/ssdi/feedbacks/SsdiFeedbacks";
 
-import NotFound from "../pages/shared/NotFound";
+import NotFoundPage from "../pages/shared/NotFoundPage";
 import Unauthorized from "../pages/shared/Unauthorized";
 
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<Login />} />
-      <Route path="/ssdi/login" element={<SsdiLogin />} />
-      <Route path="/repo-admin/login" element={<RepoAdminLogin />} />
-      <Route path="/repo-agent/login" element={<RepoAgentLogin />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
-      <Route path="/unauthorized" element={<Unauthorized />} />
+      <Route element={<PublicPageShell />}>
+        <Route path="/" element={<Login />} />
+        <Route path="/ssdi/login" element={<SsdiLogin />} />
+        <Route path="/repo-admin/login" element={<RepoAdminLogin />} />
+        <Route path="/repo-agent/login" element={<RepoAgentLogin />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/unauthorized" element={<Unauthorized />} />
+      </Route>
 
       <Route
         element={
           <ProtectedRoute
-            allowedRoles={["REPO_ADMIN", "REPO_STAFF", "REPO_VIEWER"]}
+            allowedRoles={[
+              "REPO_ADMIN",
+              "TEAM_LEADER",
+              "HEAD_OFFICE_STAFF",
+              "OFFICE_STAFF",
+              "REPO_STAFF",
+              "REPO_VIEWER",
+            ]}
           />
         }
       >
@@ -71,6 +82,7 @@ export default function AppRoutes() {
           <Route path="/feedback" element={<Feedback />} />
           <Route path="/finances" element={<Finances />} />
           <Route path="/clean-file" element={<CleanFile />} />
+          <Route path="/plans" element={<RepoPlans />} />
         </Route>
       </Route>
 
@@ -92,7 +104,7 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
-      <Route path="*" element={<NotFound />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

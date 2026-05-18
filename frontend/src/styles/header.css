@@ -61,3 +61,66 @@
 .header-btn:hover {
   background: #b91c1c;
 }
+
+/* Repo panel — two rows: title, then user actions */
+.app-header--repo {
+  height: auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 14px 24px;
+}
+
+.header-panel-row {
+  width: 100%;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 10px;
+}
+
+.header-panel-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.3;
+}
+
+.header-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .app-header {
+    height: auto;
+    min-height: 64px;
+    padding: 12px 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .header-left .brand {
+    font-size: 17px;
+  }
+
+  .header-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .header-user {
+    align-items: flex-start;
+  }
+
+  .app-header--repo {
+    padding: 12px 14px;
+  }
+
+  .header-actions-row {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+}

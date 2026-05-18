@@ -1,14 +1,29 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  FiEye,
+  FiKey,
+  FiSearch,
+  FiShield,
+  FiShieldOff,
+} from "react-icons/fi";
 import useAuth from "../../../hooks/useAuth";
 import { repoUserService } from "../../../services/repoUser.service";
+import { formatRepoRole } from "../../../constants/repoRoles";
 import "../../../styles/users.css";
 
 export default function Users() {
   const { auth } = useAuth();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [users, setUsers] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(searchQuery), 350);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   const loadUsers = useCallback(async () => {
     if (!auth?.token) return;
@@ -17,14 +32,19 @@ export default function Users() {
       setLoading(true);
       setError("");
 
-      const res = await repoUserService.getUsers(auth.token);
-      setUsers(res?.data || res?.users || []);
+      const params = {};
+      if (debouncedQuery.trim()) params.q = debouncedQuery.trim();
+
+      const res = await repoUserService.getUsers(auth.token, params);
+      const list = res?.data || res?.users || [];
+      setUsers(Array.isArray(list) ? list : []);
     } catch (err) {
       setError(err?.response?.data?.message || "Failed to load users");
+      setUsers([]);
     } finally {
       setLoading(false);
     }
-  }, [auth?.token]);
+  }, [auth?.token, debouncedQuery]);
 
   useEffect(() => {
     loadUsers();
@@ -56,16 +76,31 @@ export default function Users() {
     }
   };
 
+  const isRepoAdmin = auth?.user?.role === "REPO_ADMIN";
+
   return (
-    <div className="page">
+    <div className="page companies-page">
       <div className="users-actions">
         <h2>Users</h2>
 
-        {auth?.user?.role === "REPO_ADMIN" && (
+        {isRepoAdmin && (
           <Link to="/users/create">
             <button type="button">+ Create User</button>
           </Link>
         )}
+      </div>
+
+      <div className="company-search-panel company-search-panel--simple">
+        <div className="company-search-bar">
+          <FiSearch className="company-search-icon" aria-hidden />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search by name, email, phone, or role..."
+            aria-label="Search users"
+          />
+        </div>
       </div>
 
       {error && <p className="error-text">{error}</p>}
@@ -73,79 +108,94 @@ export default function Users() {
       {loading ? (
         <p>Loading users...</p>
       ) : (
-        <table className="users-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Role</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {users.length === 0 ? (
+        <div className="company-table-wrap">
+          <table className="users-table excel-grid-table">
+            <thead>
               <tr>
-                <td colSpan="5">No users found</td>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
-            ) : (
-              users.map((user) => {
-                const userId = user._id || user.id;
-                const isAdmin = user.role === "REPO_ADMIN";
+            </thead>
 
-                return (
-                  <tr key={userId}>
-                    <td>{user.name || "-"}</td>
-                    <td>{user.email || "-"}</td>
-                    <td>{user.role || "-"}</td>
-                    <td>
-                      <span
-                        style={{
-                          fontWeight: 600,
-                          color: user.isActive ? "#16a34a" : "#dc2626",
-                        }}
-                      >
-                        {user.isActive ? "Active" : "Inactive"}
-                      </span>
-                    </td>
-                    <td>
-                      <div
-                        style={{
-                          display: "flex",
-                          gap: "8px",
-                          flexWrap: "wrap",
-                        }}
-                      >
-                        <Link to={`/users/${userId}`}>
-                          <button type="button">View</button>
-                        </Link>
+            <tbody>
+              {users.length === 0 ? (
+                <tr>
+                  <td colSpan="6">No users match your search.</td>
+                </tr>
+              ) : (
+                users.map((user) => {
+                  const userId = user._id || user.id;
+                  const isAdmin = user.role === "REPO_ADMIN";
 
-                        {!isAdmin && auth?.user?.role === "REPO_ADMIN" && (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => handleToggleStatus(user)}
-                            >
-                              {user.isActive ? "Block" : "Unblock"}
-                            </button>
+                  return (
+                    <tr key={userId}>
+                      <td>{user.name || "-"}</td>
+                      <td>{user.email || "-"}</td>
+                      <td>{user.phone || "-"}</td>
+                      <td>{formatRepoRole(user.role)}</td>
+                      <td>
+                        <span
+                          className={`company-status company-status--${
+                            user.isActive ? "active" : "inactive"
+                          }`}
+                        >
+                          {user.isActive ? "Active" : "Inactive"}
+                        </span>
+                      </td>
+                      <td className="company-actions-td">
+                        <div className="company-actions-cell">
+                          <Link
+                            to={`/users/${userId}`}
+                            className="company-btn company-btn--view"
+                          >
+                            <FiEye aria-hidden />
+                            <span>View</span>
+                          </Link>
 
-                            <button
-                              type="button"
-                              onClick={() => handleResetPassword(user)}
-                            >
-                              Reset Password
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
+                          {!isAdmin && isRepoAdmin && (
+                            <>
+                              <button
+                                type="button"
+                                className={`company-btn ${
+                                  user.isActive
+                                    ? "company-btn--block"
+                                    : "company-btn--unblock"
+                                }`}
+                                onClick={() => handleToggleStatus(user)}
+                              >
+                                {user.isActive ? (
+                                  <FiShieldOff aria-hidden />
+                                ) : (
+                                  <FiShield aria-hidden />
+                                )}
+                                <span>
+                                  {user.isActive ? "Block" : "Unblock"}
+                                </span>
+                              </button>
+
+                              <button
+                                type="button"
+                                className="company-btn company-btn--reset"
+                                onClick={() => handleResetPassword(user)}
+                              >
+                                <FiKey aria-hidden />
+                                <span>Reset Password</span>
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

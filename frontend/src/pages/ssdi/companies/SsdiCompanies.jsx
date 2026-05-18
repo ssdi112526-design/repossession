@@ -1,19 +1,23 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { FiEye, FiKey, FiSearch, FiShield, FiShieldOff, FiTrash2 } from "react-icons/fi";
 import useAuth from "../../../hooks/useAuth";
 import companyService from "../../../services/company.service";
-
-
-
-
 import "../../../styles/users.css";
 
 export default function SsdiCompanies() {
   const { auth } = useAuth();
 
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(searchQuery), 350);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   const loadCompanies = useCallback(async () => {
     if (!auth?.token) return;
@@ -22,15 +26,19 @@ export default function SsdiCompanies() {
       setLoading(true);
       setError("");
 
-      const res = await companyService.getCompanies(auth.token);
+      const params = { page: 1, limit: 50 };
+      if (debouncedQuery.trim()) params.q = debouncedQuery.trim();
+
+      const res = await companyService.getCompanies(auth.token, params);
       const items = res?.data?.items || res?.items || [];
       setCompanies(Array.isArray(items) ? items : []);
     } catch (err) {
       setError(err?.response?.data?.message || "Failed to load companies");
+      setCompanies([]);
     } finally {
       setLoading(false);
     }
-  }, [auth?.token]);
+  }, [auth?.token, debouncedQuery]);
 
   useEffect(() => {
     loadCompanies();
@@ -93,7 +101,7 @@ export default function SsdiCompanies() {
   };
 
   return (
-    <div className="page">
+    <div className="page companies-page">
       <div className="users-actions">
         <h2>Repo Companies</h2>
 
@@ -102,96 +110,118 @@ export default function SsdiCompanies() {
         </Link>
       </div>
 
+      <div className="company-search-panel company-search-panel--simple">
+        <div className="company-search-bar">
+          <FiSearch className="company-search-icon" aria-hidden />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search by code, company name, email, or phone..."
+            aria-label="Search companies"
+          />
+        </div>
+      </div>
+
       {error && <p className="error-text">{error}</p>}
 
       {loading ? (
         <p>Loading companies...</p>
       ) : (
-        <table className="users-table">
-          <thead>
-            <tr>
-              <th>Code</th>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Phone</th>
-              <th>Status</th>
-              <th>Repo Admin</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {companies.length === 0 ? (
+        <div className="company-table-wrap">
+          <table className="users-table excel-grid-table">
+            <thead>
               <tr>
-                <td colSpan="7">No companies found</td>
+                <th>Code</th>
+                <th>Company name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Status</th>
+                <th>Repo Admin</th>
+                <th>Actions</th>
               </tr>
-            ) : (
-              companies.map((company) => {
-                const companyId = company?._id || company?.id;
+            </thead>
 
-                return (
-                  <tr key={companyId}>
-                    <td>{company.companyCode || "-"}</td>
-                    <td>{company.companyName || "-"}</td>
-                    <td>{company.email || "-"}</td>
-                    <td>{company.phone || "-"}</td>
-                    <td>
-                      <span
-                        style={{
-                          fontWeight: 600,
-                          color:
-                            company.status === "ACTIVE" ? "#16a34a" : "#dc2626",
-                        }}
-                      >
-                        {company.status || "-"}
-                      </span>
-                    </td>
-                    <td>{company?.repoAdminUserId?.email || "-"}</td>
-                    <td>
-                      <div
-                        style={{
-                          display: "flex",
-                          gap: "8px",
-                          flexWrap: "wrap",
-                        }}
-                      >
-                        <Link to={`/ssdi/companies/${companyId}`}>
-                          <button type="button">View</button>
-                        </Link>
+            <tbody>
+              {companies.length === 0 ? (
+                <tr>
+                  <td colSpan="7">No companies match your search.</td>
+                </tr>
+              ) : (
+                companies.map((company) => {
+                  const companyId = company?._id || company?.id;
 
-                        <button
-                          type="button"
-                          onClick={() => toggleStatus(company)}
+                  return (
+                    <tr key={companyId}>
+                      <td>{company.companyCode || "-"}</td>
+                      <td>{company.companyName || "-"}</td>
+                      <td>{company.email || "-"}</td>
+                      <td>{company.phone || "-"}</td>
+                      <td>
+                        <span
+                          className={`company-status company-status--${(
+                            company.status || ""
+                          ).toLowerCase()}`}
                         >
-                          {company.status === "ACTIVE" ? "Block" : "Unblock"}
-                        </button>
+                          {company.status || "-"}
+                        </span>
+                      </td>
+                      <td>{company?.repoAdminUserId?.email || "-"}</td>
+                      <td className="company-actions-td">
+                        <div className="company-actions-cell">
+                          <Link
+                            to={`/ssdi/companies/${companyId}`}
+                            className="company-btn company-btn--view"
+                          >
+                            <FiEye aria-hidden />
+                            <span>View</span>
+                          </Link>
 
-                        <button
-                          type="button"
-                          onClick={() => handleResetPassword(company)}
-                        >
-                          Reset Password
-                        </button>
+                          <button
+                            type="button"
+                            className={`company-btn ${
+                              company.status === "ACTIVE"
+                                ? "company-btn--block"
+                                : "company-btn--unblock"
+                            }`}
+                            onClick={() => toggleStatus(company)}
+                          >
+                            {company.status === "ACTIVE" ? (
+                              <FiShieldOff aria-hidden />
+                            ) : (
+                              <FiShield aria-hidden />
+                            )}
+                            <span>
+                              {company.status === "ACTIVE" ? "Block" : "Unblock"}
+                            </span>
+                          </button>
 
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(company)}
-                          style={{
-                            background: "#fee2e2",
-                            color: "#b91c1c",
-                            border: "1px solid #fecaca",
-                          }}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
+                          <button
+                            type="button"
+                            className="company-btn company-btn--reset"
+                            onClick={() => handleResetPassword(company)}
+                          >
+                            <FiKey aria-hidden />
+                            <span>Reset Password</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            className="company-btn company-btn--delete"
+                            onClick={() => handleDelete(company)}
+                          >
+                            <FiTrash2 aria-hidden />
+                            <span>Delete</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );
